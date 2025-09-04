@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Adventure: Whole Numbers</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #4facfe 0%, #00f2fe 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #ff6b6b;
+            text-shadow: 2px 2px 0 #ffe66d;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-screen, .lesson-selection, .game-screen {
+            padding: 20px;
+        }
+        
+        .character {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            background: #ffbe0b;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .character::before, .character::after {
+            content: '';
+            position: absolute;
+            background: #333;
+            border-radius: 50%;
+        }
+        
+        .character::before {
+            width: 30px;
+            height: 30px;
+            top: 40px;
+            left: 40px;
+        }
+        
+        .character::after {
+            width: 30px;
+            height: 30px;
+            top: 40px;
+            right: 40px;
+        }
+        
+        .mouth {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            background: #ff6b6b;
+            border-radius: 0 0 30px 30px;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .btn {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #45b7af;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 #45b7af;
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #45b7af;
+        }
+        
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .lesson-btn {
+            background: #ff9f1c;
+            padding: 15px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            box-shadow: 0 4px 0 #e08c17;
+        }
+        
+        .game-area {
+            background: #f7f9fc;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 300px;
+            border: 2px dashed #4ecdc4;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .option {
+            background: #ffe66d;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background: #ffd93d;
+        }
+        
+        .feedback {
+            font-size: 24px;
+            margin: 15px 0;
+            min-height: 40px;
+        }
+        
+        .score {
+            font-size: 20px;
+            color: #ff6b6b;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .coins {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .coin {
+            width: 30px;
+            height: 30px;
+            background: #ffd700;
+            border-radius: 50%;
+            margin: 0 5px;
+            box-shadow: 0 2px 0 #ccac00;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .lesson-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>Math Adventure</h1>
+            <p>Learn about whole numbers in a fun way!</p>
+            <div class="character">
+                <div class="mouth"></div>
+            </div>
+            <button class="btn" onclick="showLessonSelection()">Start Learning</button>
+        </div>
+        
+        <!-- Lesson Selection -->
+        <div class="lesson-selection hidden" id="lessonSelection">
+            <h1>Choose a Lesson</h1>
+            <div class="lesson-grid">
+                <button class="btn lesson-btn" onclick="startGame(0)">Cardinal Numbers</button>
+                <button class="btn lesson-btn" onclick="startGame(1)">Odd & Even</button>
+                <button class="btn lesson-btn" onclick="startGame(2)">Symbols & Words</button>
+                <button class="btn lesson-btn" onclick="startGame(3)">Compare Sets</button>
+                <button class="btn lesson-btn" onclick="startGame(4)">More/Less Than</button>
+                <button class="btn lesson-btn" onclick="startGame(5)">Order Sets</button>
+                <button class="btn lesson-btn" onclick="startGame(6)">Skip Counting</button>
+                <button class="btn lesson-btn" onclick="startGame(7)">Place Value</button>
+                <button class="btn lesson-btn" onclick="startGame(8)">Expanded Form</button>
+                <button class="btn lesson-btn" onclick="startGame(9)">Money Values</button>
+                <button class="btn lesson-btn" onclick="startGame(10)">Bills & Coins</button>
+                <button class="btn lesson-btn" onclick="startGame(11)">Ordinal Numbers</button>
+                <button class="btn lesson-btn" onclick="startGame(12)">Addition Concept</button>
+                <button class="btn lesson-btn" onclick="startGame(13)">Joining Sets</button>
+                <button class="btn lesson-btn" onclick="startGame(14)">Adding Zero</button>
+            </div>
+            <button class="btn" onclick="showWelcomeScreen()">Back</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div class="game-screen hidden" id="gameScreen">
+            <h1 id="gameTitle">Lesson Title</h1>
+            <div class="score">Score: <span id="score">0</span></div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="game-area" id="gameArea">
+                <!-- Game content will be inserted here -->
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <button class="btn hidden" id="nextButton" onclick="nextQuestion()">Next Question</button>
+            <button class="btn" onclick="showLessonSelection()">Choose Another Lesson</button>
+            
+            <div class="coins">
+                <div class="coin" id="coin1"></div>
+                <div class="coin" id="coin2"></div>
+                <div class="coin" id="coin3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state variables
+        let currentLesson = 0;
+        let score = 0;
+        let currentQuestion = 0;
+        let questions = [];
+        
+        // Lesson titles
+        const lessonTitles = [
+            "Cardinal Numbers (0-100)",
+            "Odd and Even Numbers",
+            "Numbers in Symbols and Words",
+            "Compare Two Sets",
+            "More Than, Less Than",
+            "Order Sets",
+            "Skip Counting",
+            "Place Value",
+            "Expanded Form",
+            "Money Values",
+            "Bills and Coins",
+            "Ordinal Numbers",
+            "Addition Concept",
+            "Joining Sets",
+            "Adding Zero"
+        ];
+        
+        // Show welcome screen
+        function showWelcomeScreen() {
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('lessonSelection').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+        }
+        
+        // Show lesson selection
+        function showLessonSelection() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('lessonSelection').classList.remove('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+        }
+        
+        // Show game screen
+        function showGameScreen() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('lessonSelection').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+        }
+        
+        // Start a game for a specific lesson
+        function startGame(lessonIndex) {
+            currentLesson = lessonIndex;
+            score = 0;
+            currentQuestion = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('gameTitle').textContent = lessonTitles[lessonIndex];
+            document.getElementById('progress').style.width = '0%';
+            
+            // Generate questions based on the selected lesson
+            generateQuestions(lessonIndex);
+            
+            // Display the first question
+            displayQuestion();
+            
+            // Show the game screen
+            showGameScreen();
+        }
+        
+        // Generate questions for the selected lesson
+        function generateQuestions(lessonIndex) {
+            questions = [];
+            
+            switch(lessonIndex) {
+                case 0: // Cardinal Numbers
+                    for (let i = 0; i < 5; i++) {
+                        const num = Math.floor(Math.random() * 101);
+                        questions.push({
+                            question: `What number is represented by ${num}?`,
+                            options: [
+                                `${num}`,
+                                `${num + 1}`,
+                                `${num - 1}`,
+                                `${num + 10}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 1: // Odd and Even
+                    for (let i = 0; i < 5; i++) {
+                        const num = Math.floor(Math.random() * 50) * 2 + (i % 2);
+                        questions.push({
+                            question: `Is ${num} odd or even?`,
+                            options: [
+                                "Odd",
+                                "Even"
+                            ],
+                            answer: num % 2
+                        });
+                    }
+                    break;
+                    
+                case 2: // Symbols and Words
+                    const numbers = [0, 5, 12, 27, 43, 58, 64, 79, 86, 100];
+                    for (let i = 0; i < 5; i++) {
+                        const num = numbers[Math.floor(Math.random() * numbers.length)];
+                        const words = [
+                            "zero", "five", "twelve", "twenty-seven", 
+                            "forty-three", "fifty-eight", "sixty-four", 
+                            "seventy-nine", "eighty-six", "one hundred"
+                        ][numbers.indexOf(num)];
+                        
+                        questions.push({
+                            question: `Which is the word form of ${num}?`,
+                            options: [
+                                words,
+                                `Number ${num}`,
+                                `${num} words`,
+                                `Form ${num}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 3: // Compare Sets
+                    for (let i = 0; i < 5; i++) {
+                        const set1 = Math.floor(Math.random() * 10) + 1;
+                        const set2 = Math.floor(Math.random() * 10) + 1;
+                        
+                        questions.push({
+                            question: `Compare these two sets: ${set1} apples and ${set2} oranges. Which has more?`,
+                            options: [
+                                `Apples (${set1})`,
+                                `Oranges (${set2})`,
+                                "They are equal",
+                                "Cannot compare"
+                            ],
+                            answer: set1 > set2 ? 0 : (set1 < set2 ? 1 : 2)
+                        });
+                    }
+                    break;
+                    
+                case 4: // More/Less Than
+                    for (let i = 0; i < 5; i++) {
+                        const a = Math.floor(Math.random() * 20) + 1;
+                        const b = Math.floor(Math.random() * 20) + 1;
+                        
+                        questions.push({
+                            question: `Compare ${a} and ${b} using <, >, or =`,
+                            options: [
+                                `${a} > ${b}`,
+                                `${a} < ${b}`,
+                                `${a} = ${b}`,
+                                "Cannot compare"
+                            ],
+                            answer: a > b ? 0 : (a < b ? 1 : 2)
+                        });
+                    }
+                    break;
+                    
+                case 5: // Order Sets
+                    const numbersToOrder = [
+                        [3, 1, 4, 2],
+                        [10, 5, 15, 7],
+                        [22, 18, 25, 20],
+                        [40, 30, 50, 35],
+                        [9, 12, 6, 15]
+                    ];
+                    
+                    for (let i = 0; i < 5; i++) {
+                        const set = numbersToOrder[i];
+                        questions.push({
+                            question: `Order these numbers from least to greatest: ${set.join(', ')}`,
+                            options: [
+                                `${set.sort((a, b) => a - b).join(', ')}`,
+                                `${set.sort((a, b) => b - a).join(', ')}`,
+                                `${set.join(', ')}`,
+                                "I don't know"
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 6: // Skip Counting
+                    const skipTypes = [2, 5, 10];
+                    for (let i = 0; i < 5; i++) {
+                        const skipBy = skipTypes[Math.floor(Math.random() * skipTypes.length)];
+                        const start = Math.floor(Math.random() * 10) + 1;
+                        
+                        questions.push({
+                            question: `Skip count by ${skipBy}s starting from ${start}. What comes after ${start + skipBy}?`,
+                            options: [
+                                `${start + skipBy * 2}`,
+                                `${start + skipBy}`,
+                                `${start}`,
+                                `${skipBy}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 7: // Place Value
+                    for (let i = 0; i < 5; i++) {
+                        const num = Math.floor(Math.random() * 90) + 10;
+                        const tens = Math.floor(num / 10);
+                        const ones = num % 10;
+                        
+                        questions.push({
+                            question: `In the number ${num}, what digit is in the tens place?`,
+                            options: [
+                                `${tens}`,
+                                `${ones}`,
+                                `${num}`,
+                                "I don't know"
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 8: // Expanded Form
+                    for (let i = 0; i < 5; i++) {
+                        const num = Math.floor(Math.random() * 90) + 10;
+                        const tens = Math.floor(num / 10) * 10;
+                        const ones = num % 10;
+                        
+                        questions.push({
+                            question: `What is ${num} in expanded form?`,
+                            options: [
+                                `${tens} + ${ones}`,
+                                `${num} + 0`,
+                                `${tens} - ${ones}`,
+                                `${ones} + ${tens}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 9: // Money Values
+                    const moneyValues = [5, 10, 20, 50, 100];
+                    for (let i = 0; i < 5; i++) {
+                        const value = moneyValues[Math.floor(Math.random() * moneyValues.length)];
+                        
+                        questions.push({
+                            question: `How do you write ${value} pesos?`,
+                            options: [
+                                `P${value}`,
+                                `${value}P`,
+                                `P ${value}.00`,
+                                `Pesos ${value}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 10: // Bills and Coins
+                    const denominations = [1, 5, 10, 20, 50, 100];
+                    for (let i = 0; i < 5; i++) {
+                        const denom = denominations[Math.floor(Math.random() * denominations.length)];
+                        
+                        questions.push({
+                            question: `Which is a Philippine ${denom} ${denom >= 20 ? 'peso bill' : 'peso coin'}?`,
+                            options: [
+                                `P${denom}`,
+                                `${denom}P`,
+                                `PHP${denom}`,
+                                `${denom}PHP`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 11: // Ordinal Numbers
+                    const ordinals = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
+                    for (let i = 0; i < 5; i++) {
+                        const pos = Math.floor(Math.random() * 10);
+                        
+                        questions.push({
+                            question: `What is the ordinal number for position ${pos + 1}?`,
+                            options: [
+                                ordinals[pos],
+                                `${pos + 1}`,
+                                `Number ${pos + 1}`,
+                                `Position ${pos + 1}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 12: // Addition Concept
+                    for (let i = 0; i < 5; i++) {
+                        const a = Math.floor(Math.random() * 10) + 1;
+                        const b = Math.floor(Math.random() * 10) + 1;
+                        
+                        questions.push({
+                            question: `What is the sum of ${a} and ${b}?`,
+                            options: [
+                                `${a + b}`,
+                                `${a - b}`,
+                                `${a * b}`,
+                                `${a}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 13: // Joining Sets
+                    for (let i = 0; i < 5; i++) {
+                        const set1 = Math.floor(Math.random() * 10) + 1;
+                        const set2 = Math.floor(Math.random() * 10) + 1;
+                        
+                        questions.push({
+                            question: `If you join a set of ${set1} items with a set of ${set2} items, how many items do you have?`,
+                            options: [
+                                `${set1 + set2}`,
+                                `${set1}`,
+                                `${set2}`,
+                                `${set1 * set2}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+                    
+                case 14: // Adding Zero
+                    for (let i = 0; i < 5; i++) {
+                        const num = Math.floor(Math.random() * 20) + 1;
+                        
+                        questions.push({
+                            question: `What is ${num} + 0?`,
+                            options: [
+                                `${num}`,
+                                `0`,
+                                `${num + 1}`,
+                                `${num - 1}`
+                            ],
+                            answer: 0
+                        });
+                    }
+                    break;
+            }
+        }
+        
+        // Display the current question
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            const gameArea = document.getElementById('gameArea');
+            const feedback = document.getElementById('feedback');
+            const nextButton = document.getElementById('nextButton');
+            
+            // Reset feedback and hide next button
+            feedback.textContent = '';
+            feedback.style.color = 'black';
+            nextButton.classList.add('hidden');
+            
+            // Display the question
+            gameArea.innerHTML = `
+                <h2>${question.question}</h2>
+                <div class="options">
+                    ${question.options.map((option, index) => 
+                        `<div class="option" onclick="checkAnswer(${index})">${option}</div>`
+                    ).join('')}
+                </div>
+            `;
+            
+            // Update progress bar
+            document.getElementById('progress').style.width = `${(currentQuestion / questions.length) * 100}%`;
+        }
+        
+        // Check if the selected answer is correct
+        function checkAnswer(selectedIndex) {
+            const question = questions[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            const nextButton = document.getElementById('nextButton');
+            
+            if (selectedIndex === question.answer) {
+                // Correct answer
+                feedback.textContent = 'Correct! Great job!';
+                feedback.style.color = 'green';
+                score += 10;
+                document.getElementById('score').textContent = score;
+                
+                // Add a coin for correct answers (max 3)
+                const coins = Math.min(Math.floor(score / 10), 3);
+                for (let i = 1; i <= 3; i++) {
+                    document.getElementById(`coin${i}`).style.visibility = i <= coins ? 'visible' : 'hidden';
+                }
+            } else {
+                // Incorrect answer
+                feedback.textContent = `Oops! The correct answer is: ${question.options[question.answer]}`;
+                feedback.style.color = 'red';
+            }
+            
+            // Show next button
+            nextButton.classList.remove('hidden');
+        }
+        
+        // Move to the next question
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                displayQuestion();
+            } else {
+                // Game over
+                const gameArea = document.getElementById('gameArea');
+                gameArea.innerHTML = `
+                    <h2>Game Completed!</h2>
+                    <p>Your final score: ${score}/${questions.length * 10}</p>
+                    <p>Great job completing the lesson!</p>
+                `;
+                
+                document.getElementById('feedback').textContent = '';
+                document.getElementById('nextButton').classList.add('hidden');
+                document.getElementById('progress').style.width = '100%';
+            }
+        }
+    </script>
+</body>
+</html>
